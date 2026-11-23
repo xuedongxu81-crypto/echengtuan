@@ -85,6 +85,7 @@ input[type=range]{width:100%}
 .lnk{background:none;border:0;color:inherit;opacity:.75;font-size:13px;font-weight:700;text-decoration:underline;padding:6px 2px}
 details.card>summary{font-weight:800;cursor:pointer}details.card[open]>summary{margin-bottom:8px}
 .chip{border:2px solid #c9ced9;background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;margin:0 6px 6px 0}.chip.on{background:#ff7a1a;border-color:#ff7a1a;color:#fff}
+#devBadge{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e5484d;color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:99px;display:none;pointer-events:none;z-index:5}
 #boostBtn{pointer-events:auto;touch-action:none;width:70px;height:44px;border-radius:14px;margin:4px;background:rgba(255,210,63,.95);border:2px solid #b8860b;color:#1f2a44;font-weight:800;font-size:13px}
 #boostBtn.cool{background:rgba(200,204,214,.85);border-color:#8a90a0;color:#555}#boostBtn.hot{background:#ff5a1f;color:#fff;border-color:#b83a0c}
 #ctl.dir .m-bike{display:none}#ctl.bike .m-dir{display:none}
@@ -206,6 +207,7 @@ h3{font-size:16px;margin:14px 0 9px;padding-left:9px;border-left:4px solid var(-
   <button id="miniTog">🗺 ▸</button>
   <div id="gtoast"></div><div id="dirtTip"></div><div id="offTip"></div>
   <button id="act"></button><button id="infoBtn">📋 地址</button>
+  <div id="devBadge"></div>
   <div id="ctl">
     <button class="cb m-bike" data-k="left">◀</button><button class="cb m-bike" data-k="right">▶</button>
     <span class="sp"></span>
@@ -248,6 +250,7 @@ const CONFIG={
     crashRecovery:false,           // 已取消：车祸不再让下一点体力变慢（保留开关）
     crashRule:'nextDotOnly',      // 暂定：车祸只影响下一点
     refillOnCapRaise:false},      // 暂定：提高上限不补满
+  devTools:true, // 开发者工具：内测版保留，正式版发布前改成 false（设置页入口和所有效果一起消失）
   items:{buffMs:15*60*1000,shieldCd:30,timeCard:0.5}, // 限时道具时长、护盾恢复秒数、加时卡比例
   boost:{dur:3,cd:10,speed:1.5,accel:2}, // 冲刺：持续秒数、冷却秒数、最高速和加速度倍率
   slope:{up:0.3,down:0.2}, // 山路：上坡最高速 ×(1-up)，下坡 ×(1+down)
@@ -558,7 +561,7 @@ const TENTATIVE=[
   '教程关不消耗体力、不计时、无收益，不计入农村·郊区进度；出错回到上一步而不判失败',
   '摇杆推到约 27 像素即满速，超出后底盘跟随手指'
 ];
-const CHANGELOG=[{v:'内测 1（1.0.0-beta.1）',date:'2026-11-23',items:['第一个内测版本：整理了全部界面。首页只留「接单、车库、补给站、我的记录、规则手册」，切换地区放进接单页，已完成的关卡收成一行','补给站搬到首页，新增小镇体力卡、单局护盾、单局加时卡、单局星级卡、超级护盾、一人独行、永久护盾','车库新增电动摩托系列三台（通关农村·郊区后可买）','更新日志和开发记录整理成可折叠的几栏，保留给玩家查看','支持 iPhone 和安卓浏览器「添加到主屏幕」：桌面图标、全屏打开、联网打开过一次后可离线玩']},{v:'0.9.0',date:'2026-11-23',items:['各地区关卡数重新规划：10 / 10 / 15 / 20 / 25 / 30 / 35 / 50 / 30','新增冲刺：加速 3 秒，冷却 10 秒','小镇新增镜湖和窄拱桥；新增小镇第四关（一位顾客三家店）和第五关（雾天两单）','新增成就：只用初代小电驴完成农村·郊区全部关卡；抓小偷']},{v:'0.8.3',date:'2026-11-23',items:['游戏里的暂停按钮改成齿轮','路线图改到开局：进入关卡先看所有取货点和送达位置，点「出发」才开始计时；开始后不能再看路线图，只能用「切换目的地」','打开齿轮菜单时配送倒计时不会停','已通关的关卡中途退出不再记差评']},{v:'0.8.2',date:'2026-11-23',items:['关卡里点暂停可以看整张地图的路线：当前导航线、各取货点、送达位置和自己的位置','设置入口改成首页左上角的齿轮图标']},{v:'0.8.1',date:'2026-11-23',items:['多处取货的订单送达时也要手动勾选：把属于这位顾客的东西全部选出来再放下，每一份都标着收货地址']},{v:'0.8.0',date:'2026-11-23',items:['到达取送点时可以点「📋 地址」查看每一单的收货地址和取餐码','新增小镇第三关：阴天，两位顾客，其中一位要跑三家店','规则手册新增「目前的难点」一页，按容易碰上的程度 1–10 排序','界面字体和排版调整','第十关：天气统一标为雨天，小猫小狗乱跑标为 Special']},{v:'0.7.7',date:'2026-11-23',items:['多单送达选外卖时，每一份都标出收货地址，减轻记忆负担']},{v:'0.7.6',date:'2026-11-23',items:['小镇第二关：交接人改为藏在镇广场内部，要骑进广场靠近才露面；取消 15 秒等待，改由“离开马路”的计时来限制','小镇第二关难度定为 5']},{v:'0.7.4',date:'2026-11-23',items:['新增小镇第二关：一位顾客、三处取货（阿婆馄饨、菜市场、镇广场限时交接），送到镇医院','新增成就「拯救了溺水的小女孩」']},{v:'0.7.3',date:'2026-11-23',items:['新增兜风：在已解锁的地区自由骑行，不计时、不扣星、不耗体力，没有任何规则','港口应急必须走公路；所有关卡开进水池直接失败、开进农田扣 10% 时间','小镇第一关限时改为 50 秒']},{v:'0.7.2',date:'2026-11-23',items:['港口应急必须走公路：开进非公路地带直接失败','所有关卡：开进水池直接失败；开进农田扣本单总时间的 10%（夜晚 20%）','两条新规则已同步进配送员守则']},{v:'0.7.1',date:'2026-11-23',items:['港口应急限时改为 40 秒','每日订单改为每天随机生成一个全新关卡（农村·郊区）','接单页的每日订单和特殊订单默认折叠，点一下展开；页面主要展示主线关卡']},{v:'0.7.0',date:'2026-11-23',items:['修复夜晚关骑手被红绿灯盖住','地区改名为「农村·郊区」；每个地区、每一关和特殊订单都有代表图','难度改为 1–10 的数字并按颜色分五档，只在本地区内比较','新增小镇地图和小镇第一关','新增每日订单（农村·郊区，每天 1–3 个，奖励 10–50 团币）','新增特殊订单：往山区送药、港口应急（各 50 团币，碰到车或人直接失败）','农村·郊区和小镇的游戏内背景音乐各换成新曲']},{v:'0.6.0',date:'2026-11-23',items:['新增深夜模式（整个界面的深色主题，设置或首页切换）','第七关改为夜晚：只有车灯附近看得清','扣时改为按本单总时间的百分比：车祸/撞行人 30%、被警察追上 30%、撞到小动物 10%，夜晚全部翻倍','已完成的关卡重玩不再消耗体力','规则手册最后一页新增「配送员守则」，按轻重分五色列出所有扣星和扣时']},{v:'0.5.1',date:'2026-11-23',items:['取消车祸后 10 分钟恢复体力的规则','新增农村·郊区骑手补给站：体力卡 100 团币，恢复全部体力，只能在农村·郊区使用','订单详情精简：新玩法第一次出现时标 New! 并说明，之后只显示一行标题；扣星规则只留在第一关和规则手册']},{v:'0.5.0',date:'2026-11-23',items:['分数改为星级评价；新增个人记录册、综合分、团币激励和两个成就','车祸和撞行人改为 -3 星并扣 60 秒','离开马路累计 15 秒 -1 星，30 秒起警察追赶','第八关限时改为 120 秒；新增第九关（60 秒两单）和第十关（雷雨三单）','地区改名：农村·郊区、小镇、县城·县级市','预留山区路段和沿海路段']},{v:'0.4.1',date:'2026-11-23',items:['小地图和订单信息条可以点一下收起、再点展开（会记住）','开始移动后，时间、分数、订单信息、切换目的地、小地图自动变透明，停下恢复']},{v:'0.4.0',date:'2026-11-23',items:['多单送达改为手动选择放哪一份外卖（第五关起）','新增稻香村、东坡村两个村子，北郊南郊改为土路','新增第六关（农村土路会摔倒）、第七关（两单加飞驰汽车）、第八关（雨天三单加乱跑路人）']},{v:'0.3.0',date:'2026-11-23',items:['新增农村·郊区第三关：没有光圈，送餐导航只到小区附近','新增第四关：雨天，电动车有惯性会打滑，出现奔跑的路人','新增第五关：晴天，取两份餐送两个地方，可切换目的地','多点订单和天气从“预留”转为已实现（雨天）']},{v:'0.2.0',date:'2026-11-23',items:['新增农村·郊区第二关：镇口炒饭 → 幸福小区2号楼（路更长、车更多、要横穿没有红绿灯的大街，三栋楼挨在一起）','关卡按顺序解锁：完成上一单才能接下一单','送达成功后可直接进入下一单']},{v:'0.1.4',date:'2026-11-23',items:['红灯时右转不再算闯红灯（直行、左转仍算）','教程镜头固定，不再随字幕抖动；玩家开始操作后字幕自动淡出，停下约 2.5 秒会再出现','各小区楼栋的送达点统一移到楼正前方中间']},{v:'0.1.3',date:'2026-11-23',items:['第一次打开游戏自动进入新手教程（可跳过）','教练字幕移到小地图左侧的空位，镜头会自动让开，不再挡住骑手','默认操作方式为浮动摇杆']},{v:'0.1.2',date:'2026-11-23',items:['摇杆改为浮动式：左半屏随处可按，底盘跟手，短距离即满速','新增教程关卡：教练分步带跑一单（行人、红灯、取餐码、门牌），完成后进入第一关','原图文培训改为「规则手册」']},{v:'0.1.1',date:'2026-11-23',items:['新增屏幕方向摇杆：以屏幕（玩家视角）为准，往哪推车就往哪开','新增骑手培训（新手教程），首次接单前自动进入','设置里可切换两种操作方式']},{v:'0.1.0',date:'2026-11-23',items:['首个可玩版本：农村·郊区第一关全流程','九地区、体力、车库、存档、音频框架','其余关卡与地区标注为待更新']}];
+const CHANGELOG=[{v:'内测 1（1.0.0-beta.1）',date:'2026-11-23',items:['第一个内测版本：整理了全部界面。首页只留「接单、车库、补给站、我的记录、规则手册」，切换地区放进接单页，已完成的关卡收成一行','补给站搬到首页，新增小镇体力卡、单局护盾、单局加时卡、单局星级卡、超级护盾、一人独行、永久护盾','车库新增电动摩托系列三台（通关农村·郊区后可买）','更新日志和开发记录整理成可折叠的几栏，保留给玩家查看','支持 iPhone 和安卓浏览器「添加到主屏幕」：桌面图标、全屏打开、联网打开过一次后可离线玩','测试版新增开发者工具（设置页最下面）：人物无敌、无限团币、一键解锁全部关卡；正式版会移除']},{v:'0.9.0',date:'2026-11-23',items:['各地区关卡数重新规划：10 / 10 / 15 / 20 / 25 / 30 / 35 / 50 / 30','新增冲刺：加速 3 秒，冷却 10 秒','小镇新增镜湖和窄拱桥；新增小镇第四关（一位顾客三家店）和第五关（雾天两单）','新增成就：只用初代小电驴完成农村·郊区全部关卡；抓小偷']},{v:'0.8.3',date:'2026-11-23',items:['游戏里的暂停按钮改成齿轮','路线图改到开局：进入关卡先看所有取货点和送达位置，点「出发」才开始计时；开始后不能再看路线图，只能用「切换目的地」','打开齿轮菜单时配送倒计时不会停','已通关的关卡中途退出不再记差评']},{v:'0.8.2',date:'2026-11-23',items:['关卡里点暂停可以看整张地图的路线：当前导航线、各取货点、送达位置和自己的位置','设置入口改成首页左上角的齿轮图标']},{v:'0.8.1',date:'2026-11-23',items:['多处取货的订单送达时也要手动勾选：把属于这位顾客的东西全部选出来再放下，每一份都标着收货地址']},{v:'0.8.0',date:'2026-11-23',items:['到达取送点时可以点「📋 地址」查看每一单的收货地址和取餐码','新增小镇第三关：阴天，两位顾客，其中一位要跑三家店','规则手册新增「目前的难点」一页，按容易碰上的程度 1–10 排序','界面字体和排版调整','第十关：天气统一标为雨天，小猫小狗乱跑标为 Special']},{v:'0.7.7',date:'2026-11-23',items:['多单送达选外卖时，每一份都标出收货地址，减轻记忆负担']},{v:'0.7.6',date:'2026-11-23',items:['小镇第二关：交接人改为藏在镇广场内部，要骑进广场靠近才露面；取消 15 秒等待，改由“离开马路”的计时来限制','小镇第二关难度定为 5']},{v:'0.7.4',date:'2026-11-23',items:['新增小镇第二关：一位顾客、三处取货（阿婆馄饨、菜市场、镇广场限时交接），送到镇医院','新增成就「拯救了溺水的小女孩」']},{v:'0.7.3',date:'2026-11-23',items:['新增兜风：在已解锁的地区自由骑行，不计时、不扣星、不耗体力，没有任何规则','港口应急必须走公路；所有关卡开进水池直接失败、开进农田扣 10% 时间','小镇第一关限时改为 50 秒']},{v:'0.7.2',date:'2026-11-23',items:['港口应急必须走公路：开进非公路地带直接失败','所有关卡：开进水池直接失败；开进农田扣本单总时间的 10%（夜晚 20%）','两条新规则已同步进配送员守则']},{v:'0.7.1',date:'2026-11-23',items:['港口应急限时改为 40 秒','每日订单改为每天随机生成一个全新关卡（农村·郊区）','接单页的每日订单和特殊订单默认折叠，点一下展开；页面主要展示主线关卡']},{v:'0.7.0',date:'2026-11-23',items:['修复夜晚关骑手被红绿灯盖住','地区改名为「农村·郊区」；每个地区、每一关和特殊订单都有代表图','难度改为 1–10 的数字并按颜色分五档，只在本地区内比较','新增小镇地图和小镇第一关','新增每日订单（农村·郊区，每天 1–3 个，奖励 10–50 团币）','新增特殊订单：往山区送药、港口应急（各 50 团币，碰到车或人直接失败）','农村·郊区和小镇的游戏内背景音乐各换成新曲']},{v:'0.6.0',date:'2026-11-23',items:['新增深夜模式（整个界面的深色主题，设置或首页切换）','第七关改为夜晚：只有车灯附近看得清','扣时改为按本单总时间的百分比：车祸/撞行人 30%、被警察追上 30%、撞到小动物 10%，夜晚全部翻倍','已完成的关卡重玩不再消耗体力','规则手册最后一页新增「配送员守则」，按轻重分五色列出所有扣星和扣时']},{v:'0.5.1',date:'2026-11-23',items:['取消车祸后 10 分钟恢复体力的规则','新增农村·郊区骑手补给站：体力卡 100 团币，恢复全部体力，只能在农村·郊区使用','订单详情精简：新玩法第一次出现时标 New! 并说明，之后只显示一行标题；扣星规则只留在第一关和规则手册']},{v:'0.5.0',date:'2026-11-23',items:['分数改为星级评价；新增个人记录册、综合分、团币激励和两个成就','车祸和撞行人改为 -3 星并扣 60 秒','离开马路累计 15 秒 -1 星，30 秒起警察追赶','第八关限时改为 120 秒；新增第九关（60 秒两单）和第十关（雷雨三单）','地区改名：农村·郊区、小镇、县城·县级市','预留山区路段和沿海路段']},{v:'0.4.1',date:'2026-11-23',items:['小地图和订单信息条可以点一下收起、再点展开（会记住）','开始移动后，时间、分数、订单信息、切换目的地、小地图自动变透明，停下恢复']},{v:'0.4.0',date:'2026-11-23',items:['多单送达改为手动选择放哪一份外卖（第五关起）','新增稻香村、东坡村两个村子，北郊南郊改为土路','新增第六关（农村土路会摔倒）、第七关（两单加飞驰汽车）、第八关（雨天三单加乱跑路人）']},{v:'0.3.0',date:'2026-11-23',items:['新增农村·郊区第三关：没有光圈，送餐导航只到小区附近','新增第四关：雨天，电动车有惯性会打滑，出现奔跑的路人','新增第五关：晴天，取两份餐送两个地方，可切换目的地','多点订单和天气从“预留”转为已实现（雨天）']},{v:'0.2.0',date:'2026-11-23',items:['新增农村·郊区第二关：镇口炒饭 → 幸福小区2号楼（路更长、车更多、要横穿没有红绿灯的大街，三栋楼挨在一起）','关卡按顺序解锁：完成上一单才能接下一单','送达成功后可直接进入下一单']},{v:'0.1.4',date:'2026-11-23',items:['红灯时右转不再算闯红灯（直行、左转仍算）','教程镜头固定，不再随字幕抖动；玩家开始操作后字幕自动淡出，停下约 2.5 秒会再出现','各小区楼栋的送达点统一移到楼正前方中间']},{v:'0.1.3',date:'2026-11-23',items:['第一次打开游戏自动进入新手教程（可跳过）','教练字幕移到小地图左侧的空位，镜头会自动让开，不再挡住骑手','默认操作方式为浮动摇杆']},{v:'0.1.2',date:'2026-11-23',items:['摇杆改为浮动式：左半屏随处可按，底盘跟手，短距离即满速','新增教程关卡：教练分步带跑一单（行人、红灯、取餐码、门牌），完成后进入第一关','原图文培训改为「规则手册」']},{v:'0.1.1',date:'2026-11-23',items:['新增屏幕方向摇杆：以屏幕（玩家视角）为准，往哪推车就往哪开','新增骑手培训（新手教程），首次接单前自动进入','设置里可切换两种操作方式']},{v:'0.1.0',date:'2026-11-23',items:['首个可玩版本：农村·郊区第一关全流程','九地区、体力、车库、存档、音频框架','其余关卡与地区标注为待更新']}];
 
 /* ============================================================
    工具与存档
@@ -573,15 +576,15 @@ let S,storageOK=true,cloudDoc=null,cloudState='本机';
 function defaultSave(){return{v:1,savedAt:0,completed:{},balance:0,owned:['basic'],equipped:'basic',
   settings:{music:true,sfx:true,musicVol:0.6,sfxVol:0.8,control:'dir',dark:false,region:'xiangzhen'},trained:false,tutorialDone:false,
   stamina:{value:CONFIG.stamina.initial,anchor:now(),crashPending:false,crashAt:0},
-  stats:{runs:0,wins:0,crashes:0},best:{},book:[],recent:[],ach:{},items:{},buffs:{},perm:{},daily:null,basicDone:null,errors:[]}}
+  stats:{runs:0,wins:0,crashes:0},best:{},book:[],recent:[],ach:{},items:{},buffs:{},perm:{},dev:{god:false,coins:false,unlock:false},daily:null,basicDone:null,errors:[]}}
 function normalize(d){const b=defaultSave();if(!d||typeof d!=='object')return b;
   const o=Object.assign(b,d);o.settings=Object.assign(defaultSave().settings,d.settings||{});
   o.stamina=Object.assign(defaultSave().stamina,d.stamina||{});o.stats=Object.assign({runs:0,wins:0,crashes:0},d.stats||{});
   if(!Array.isArray(o.owned)||!o.owned.includes('basic'))o.owned=['basic'];if(!VEHICLES.find(v=>v.id===o.equipped))o.equipped='basic';
-  if(!Array.isArray(o.errors))o.errors=[];if(!Array.isArray(o.book))o.book=[];if(!Array.isArray(o.recent))o.recent=[];o.best=o.best||{};o.ach=o.ach||{};o.items=o.items||{};o.buffs=o.buffs||{};o.perm=o.perm||{};if(!o.basicDone){o.basicDone={};if(o.owned.length===1)for(const id in o.completed)if(id.indexOf('xz-')===0)o.basicDone[id]=true}o.completed=o.completed||{};o.balance=+o.balance||0;return o}
+  if(!Array.isArray(o.errors))o.errors=[];if(!Array.isArray(o.book))o.book=[];if(!Array.isArray(o.recent))o.recent=[];o.best=o.best||{};o.ach=o.ach||{};o.items=o.items||{};o.buffs=o.buffs||{};o.perm=o.perm||{};o.dev=Object.assign({god:false,coins:false,unlock:false},d.dev||{});if(!o.basicDone){o.basicDone={};if(o.owned.length===1)for(const id in o.completed)if(id.indexOf('xz-')===0)o.basicDone[id]=true}o.completed=o.completed||{};o.balance=+o.balance||0;return o}
 function load(){try{const raw=localStorage.getItem(CONFIG.saveKey);S=normalize(raw?JSON.parse(raw):null)}catch(e){storageOK=false;S=defaultSave()}}
 let cloudTimer=0,cloudBusy=false,cloudDirty=false;
-function save(){S.savedAt=now();try{localStorage.setItem(CONFIG.saveKey,JSON.stringify(S))}catch(e){storageOK=false}
+function save(){if(DEV('coins'))S.balance=999999;S.savedAt=now();try{localStorage.setItem(CONFIG.saveKey,JSON.stringify(S))}catch(e){storageOK=false}
   if(cloudDoc){cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,2500)}}
 async function pushCloud(){if(!cloudDoc||cloudBusy||!cloudDirty)return;cloudBusy=true;cloudDirty=false;
   try{await cloudDoc.set({json:JSON.stringify(S),savedAt:S.savedAt})}catch(e){logErr('cloud-set',e)}cloudBusy=false;if(cloudDirty)cloudTimer=setTimeout(pushCloud,2500)}
@@ -644,6 +647,7 @@ function genDaily(key,rid){const P=DAILY_POOL[rid],MP=MAPS[P.map];let hsh=7;for(
 function ensureDaily(){const k=todayKey(),rid='xiangzhen';if(!S.daily||S.daily.date!==k||!S.daily.order){for(const id in ORDERS)if(ORDERS[id].daily)delete ORDERS[id];S.daily=genDaily(k,rid);save()}
   if(!ORDERS[S.daily.order.id])ORDERS[S.daily.order.id]=S.daily.order;return S.daily}
 /* ---------- 补给站 ---------- */
+const DEV=k=>!!(CONFIG.devTools&&S&&S.dev&&S.dev[k]);
 function itemCount(rid,id){return (S.items[rid]&&S.items[rid][id])||0}
 function itemDef(rid,id){return (SHOPS[rid]&&SHOPS[rid].items.find(x=>x.id===id))||GITEMS.find(x=>x.id===id)}
 function buffLeft(k){return Math.max(0,((S.buffs&&S.buffs[k])||0)-now())}
@@ -678,7 +682,7 @@ function recordRun(stars,onTime){const id=run.order.id,rule=clamp(10-run.ruleLos
 /* ---------- 地区与体力 ---------- */
 function regionOrders(rid){return Object.values(ORDERS).filter(o=>o.region===rid).sort((a,b)=>a.no-b.no)}
 function regionDone(rid){return regionOrders(rid).filter(o=>S.completed[o.id]).length}
-function regionUnlocked(i){if(i===0)return true;const p=CONFIG.regions[i-1];return regionUnlocked(i-1)&&regionDone(p.id)>=p.need}
+function regionUnlocked(i){if(i===0||DEV('unlock'))return true;const p=CONFIG.regions[i-1];return regionUnlocked(i-1)&&regionDone(p.id)>=p.need}
 function staminaCap(){let cap=CONFIG.regions[0].cap;CONFIG.regions.forEach((r,i)=>{if(regionUnlocked(i))cap=Math.max(cap,r.cap)});return cap}
 function tickStamina(){const st=S.stamina,cap=staminaCap(),t=now();let ch=false;if(!CONFIG.stamina.crashRecovery&&st.crashPending){st.crashPending=false;if(t-st.anchor>CONFIG.stamina.regenMs)st.anchor=t-CONFIG.stamina.regenMs}
   if(st.anchor>t)st.anchor=t;
@@ -937,7 +941,7 @@ const inp=k=>!!(keys[k]||touch[k]);
 function tc(p){return{x:(p[0]+0.5)*T,y:(p[1]+0.5)*T}}
 function lightState(L,axis){const g=CONFIG.lights.green,y=CONFIG.lights.yellow,t=((W?W.lt:0)+L.off)%(2*(g+y));
   const ns=t<g?'g':t<g+y?'y':'r',ew=t<g+y?'r':t<2*g+y?'g':'y';return axis==='ns'?ns:ew}
-function orderLocked(o){if(o.no<=1||o.region==='special'||o.daily)return false;const prev=regionOrders(o.region).find(x=>x.no===o.no-1);return !!prev&&!S.completed[prev.id]}
+function orderLocked(o){if(DEV('unlock')||o.no<=1||o.region==='special'||o.daily)return false;const prev=regionOrders(o.region).find(x=>x.no===o.no-1);return !!prev&&!S.completed[prev.id]}
 function nextOrder(o){const n=regionOrders(o.region).find(x=>x.no===o.no+1);return n&&n.status==='ready'?n:null}
 function startOrder(id,opt){const o=ORDERS[id];if(!o||o.status!=='ready'){toast('这一单还在待更新');return false}
   if(orderLocked(o)){toast('先完成上一单才能接这一单');return false}
@@ -1010,7 +1014,7 @@ function policeStep(k,p){const sc=Math.floor(k.x/T),sr=Math.floor(k.y/T),pc=Math
 function pickWander(d){for(let k=0;k<10;k++){const a=Math.random()*6.283,L=(0.3+Math.random()*0.7)*d.R,tx=d.hx+Math.cos(a)*L,ty=d.hy+Math.sin(a)*L;let ok=tx>20&&ty>20&&tx<MW-20&&ty<MH-20;
     for(let q=0;ok&&q<=8;q++){const x=d.x+(tx-d.x)*q/8,y=d.y+(ty-d.y)*q/8;if(solidT(Math.floor(x/T),Math.floor(y/T)))ok=false}
     if(ok){d.tx=tx;d.ty=ty;return}}d.tx=d.hx;d.ty=d.hy}
-function fall(why){if(run.order.free)return;const DC=CONFIG.dirt;W.fallT=DC.stun;W.fallSafe=DC.stun+DC.immune;W.turnAcc=0;W.p.speed=0;run.score-=DC.penalty;addEvent('土路摔倒（'+why+'）',-DC.penalty);AU.sfx('crash');
+function fall(why){if(run.order.free||DEV('god'))return;const DC=CONFIG.dirt;W.fallT=DC.stun;W.fallSafe=DC.stun+DC.immune;W.turnAcc=0;W.p.speed=0;run.score-=DC.penalty;addEvent('土路摔倒（'+why+'）',-DC.penalty);AU.sfx('crash');
   if(run.score<=0){fail('摔倒太多，星星扣完');return}gtoast('摔倒了！'+why+'，-'+DC.penalty+' 星')}
 function setTarget(poi,area){W.target=poi;W.area=area||null;W.arrived=false;W.field=area?buildField(area):buildField(Math.floor(poi.door[0]),Math.floor(poi.door[1]));W.navT=0}
 function isNight(o){return !!(o&&o.env&&o.env.timeOfDay==='night')}
@@ -1123,7 +1127,7 @@ function update(dt){
         if(L<=st+1){th.wait=dd<3.2*T?0:0.5+Math.random();const a=Math.random()*6.283,r=(0.3+Math.random()*0.7)*th.R;th.tx=th.hx+Math.cos(a)*r;th.ty=th.hy+Math.sin(a)*r}
         else{const nx=th.x+ex/L*st,ny=th.y+ey/L*st;if(nx>30&&ny>30&&nx<MW-30&&ny<MH-30&&!solidT(Math.floor(nx/T),Math.floor(ny/T))&&!hazardAt(nx,ny)){th.x=nx;th.y=ny}else{const a=Math.random()*6.283;th.tx=th.x+Math.cos(a)*80;th.ty=th.y+Math.sin(a)*80}}}}}
   // ---- 水池、农田、规定路线 ----
-  if(!run.order.free){const hz=hazardAt(p.x,p.y);W.farmCd-=dt;
+  if(!run.order.free&&!DEV('god')){const hz=hazardAt(p.x,p.y);W.farmCd-=dt;
     if(hz==='pond'){if(run.tutorial){tutFail('掉进水池了！正式订单会直接失败。')}else{addEvent('开进水池',0,'直接失败');AU.sfx('crash');fail('开进水池，订单失败');return}}
     if(hz==='farm'&&!run.tutorial){if(!W.inFarm&&W.farmCd<=0){const tpn=timePen(CONFIG.score.farmTimePct);run.elapsed+=tpn;addEvent('开进农田',0,'-'+tpn+' 秒');AU.sfx('wrong');gtoast('压到农田了！-'+tpn+' 秒');W.farmCd=3}W.inFarm=true}else W.inFarm=false;
     if(run.order.strictRoad){if(!isRoad(Math.floor(p.x/T),Math.floor(p.y/T))){W.offRoadT+=dt;if(W.offRoadT>0.25){addEvent('离开规定路线',0,'直接失败');AU.sfx('crash');fail('开进了非公路地带，订单失败');return}}else W.offRoadT=0}}
@@ -1131,7 +1135,7 @@ function update(dt){
   if(!run.tutorial&&!run.order.free){const OR=CONFIG.offroad,row=Math.floor(p.y/T),rz=M.def.rural;let ex=!!rz&&(row<=rz.north||row>=rz.south);
     if(W.girl&&Math.hypot(W.girl.x-p.x,W.girl.y-p.y)<180)ex=true;if(W.thief&&W.thief.state==='free'&&Math.hypot(W.thief.x-p.x,W.thief.y-p.y)<5*T)ex=true;
     if(!ex&&onGrass)for(const t of run.tasks)for(const q of[t.pickPoi,t.dropPoi]){if(q===t.pickPoi&&t.handover)continue;const d=tc(q.door);if((d.x-p.x)*(d.x-p.x)+(d.y-p.y)*(d.y-p.y)<OR.exemptRadius*OR.exemptRadius)ex=true}
-    W.offNow=onGrass&&!ex;
+    W.offNow=onGrass&&!ex&&!DEV('god');
     if(W.offNow){W.offT+=dt;
       if(W.offT>=OR.limit&&!W.off15){W.off15=true;run.score-=CONFIG.score.offroad;run.ruleLoss+=2;addEvent('离开马路累计超过 '+OR.limit+' 秒',-CONFIG.score.offroad);AU.sfx('violation');if(run.score<=0){fail('离开马路太久，星星扣完');return}gtoast('离开马路太久！-'+CONFIG.score.offroad+' 星')}
       if(W.offT>=OR.police&&!W.police){let kx=p.x,ky=p.y;for(let a=0;a<8;a++){const x=p.x+Math.cos(a*0.785)*380,y=p.y+Math.sin(a*0.785)*380;if(x>30&&y>30&&x<MW-30&&y<MH-30&&!hitSolid(x,y,9)){kx=x;ky=y;break}}
@@ -1139,7 +1143,7 @@ function update(dt){
     if(W.police){const k=W.police,PC=CONFIG.police;if(k.wait>0)k.wait-=dt;else{const dx=p.x-k.x,dy=p.y-k.y,L=Math.hypot(dx,dy)||1,st=PC.speed*dt;k.nt=(k.nt||0)-dt;if(k.nt<=0||!k.g){k.nt=0.3;k.g=policeStep(k,p)}
         const gx=k.g[0]-k.x,gy=k.g[1]-k.y,gl=Math.hypot(gx,gy);if(gl<=st){k.x=k.g[0];k.y=k.g[1];k.nt=0}else{k.x+=gx/gl*st;k.y+=gy/gl*st;k.h=Math.atan2(gy,gx)}
         k.siren-=dt;if(k.siren<=0&&L<520){AU.sfx('siren');k.siren=1.4}
-        if(L<17){const tpn=timePen(PC.catchTimePct);run.score-=PC.catchStar;run.elapsed+=tpn;run.ruleLoss+=3;addEvent('被警察追上（另扣 '+tpn+' 秒）',-PC.catchStar);AU.sfx('violation');k.wait=PC.cooldown;
+        if(L<17&&!DEV('god')){const tpn=timePen(PC.catchTimePct);run.score-=PC.catchStar;run.elapsed+=tpn;run.ruleLoss+=3;addEvent('被警察追上（另扣 '+tpn+' 秒）',-PC.catchStar);AU.sfx('violation');k.wait=PC.cooldown;
           if(run.score<=0){fail('被警察追上，星星扣完');return}gtoast('被警察追上！-'+PC.catchStar+' 星，-'+tpn+' 秒')}}}}
   // ---- 雷雨：闪电、小猫小狗、颠簸 ----
   if(run.order.storm){const ST=CONFIG.storm;W.thT-=dt;
@@ -1149,7 +1153,7 @@ function update(dt){
     for(const a of W.animals){a.life-=dt;const dx=a.tx-a.x,dy=a.ty-a.y,L=Math.hypot(dx,dy),st=ST.animalSpeed*dt;
       if(L<=st){for(let q=0;q<6;q++){const an=Math.random()*6.283,r=40+Math.random()*90,x=a.hx+Math.cos(an)*r,y=a.hy+Math.sin(an)*r;if(!solidT(Math.floor(x/T),Math.floor(y/T))){a.tx=x;a.ty=y;break}}}else{a.x+=dx/L*st;a.y+=dy/L*st}
       if(W.solo){const ax=a.x-p.x,ay=a.y-p.y,L=Math.hypot(ax,ay)||1;if(L<40){a.x+=ax/L*(40-L);a.y+=ay/L*(40-L)}}
-      if(W.animalSafe<=0&&Math.abs(p.speed)>10&&(a.x-p.x)*(a.x-p.x)+(a.y-p.y)*(a.y-p.y)<14*14){const tpn=timePen(ST.hitTimePct);W.animalSafe=1.6;run.elapsed+=tpn;addEvent('撞到'+(a.cat?'小猫':'小狗')+'（方向失灵）',0,'-'+tpn+' 秒');p.h+=(Math.random()<0.5?-1:1)*(0.9+Math.random()*0.8);W.jamT=ST.jam;AU.sfx('yelp');gtoast('撞到'+(a.cat?'小猫':'小狗')+'！-'+tpn+' 秒，方向失灵')}}
+      if(W.animalSafe<=0&&!DEV('god')&&Math.abs(p.speed)>10&&(a.x-p.x)*(a.x-p.x)+(a.y-p.y)*(a.y-p.y)<14*14){const tpn=timePen(ST.hitTimePct);W.animalSafe=1.6;run.elapsed+=tpn;addEvent('撞到'+(a.cat?'小猫':'小狗')+'（方向失灵）',0,'-'+tpn+' 秒');p.h+=(Math.random()<0.5?-1:1)*(0.9+Math.random()*0.8);W.jamT=ST.jam;AU.sfx('yelp');gtoast('撞到'+(a.cat?'小猫':'小狗')+'！-'+tpn+' 秒，方向失灵')}}
     if(W.animals.some(a=>a.life<=0))W.animals=W.animals.filter(a=>a.life>0)}
   if(W.bumps.length&&Math.abs(p.speed)>CONFIG.storm.bumpSpeed&&W.bumps.some(b=>p.x>=b[0]&&p.x<b[2]&&p.y>=b[1]&&p.y<b[3])){W.bumpT2-=dt;if(W.bumpT2<=0){W.bumpT2=0.2+Math.random()*0.16;p.h+=(Math.random()-0.5)*1.1;W.jamT=Math.max(W.jamT,0.15);AU.sfx('bump')}}
   if(W.dirt===0&&W.bumps.some(b=>p.x>=b[0]&&p.x<b[2]&&p.y>=b[1]&&p.y<b[3]))W.dirt=Math.abs(p.speed)>CONFIG.storm.bumpSpeed?4:3;
@@ -1166,11 +1170,11 @@ function update(dt){
 }
 function hitSolid(x,y,r){const c0=Math.floor((x-r)/T),c1=Math.floor((x+r)/T),r0=Math.floor((y-r)/T),r1=Math.floor((y+r)/T);
   for(let rr=r0;rr<=r1;rr++)for(let c=c0;c<=c1;c++)if(solidT(c,rr))return true;return false}
-function redLight(){if(run.order.free)return;if(run.tutorial){tutFail('闯红灯了！正式订单第一次扣 4 星，第二次直接差评。');return}run.red++;run.ruleLoss+=4;const SC=CONFIG.score;
+function redLight(){if(run.order.free||DEV('god'))return;if(run.tutorial){tutFail('闯红灯了！正式订单第一次扣 4 星，第二次直接差评。');return}run.red++;run.ruleLoss+=4;const SC=CONFIG.score;
   if(run.red>=2&&SC.redLightSecondFails){addEvent('第二次闯红灯',0);AU.sfx('violation');fail('同一单第二次闯红灯');return}
   run.score-=SC.redLightFirst;addEvent('闯红灯',-SC.redLightFirst);AU.sfx('violation');gtoast('闯红灯！-'+SC.redLightFirst+' 星（再闯一次直接差评）');
   if(run.score<=0)fail('星星扣完')}
-function crash(why){if(run.order.free)return;if(run.tutorial){tutFail(why+'！正式订单要扣 3 星和 30% 的配送时间。');return}
+function crash(why){if(run.order.free||DEV('god'))return;if(run.tutorial){tutFail(why+'！正式订单要扣 3 星和 30% 的配送时间。');return}
   if(W.shieldUp){W.shieldUp=false;W.shieldCd=CONFIG.items.shieldCd;W.crashSafe=2.8;W.p.speed*=0.3;AU.sfx('pickup');addEvent('🛡 护盾挡下：'+why,0,'不扣');gtoast('🛡 护盾挡下了这次碰撞'+(W.shieldRe?'，30 秒后恢复':''));return}
   if(run.order.lethal){addEvent(why+'（特殊订单）',0,'直接失败');AU.sfx('crash');fail(why+'，特殊订单直接失败',true);return}
   const SC=CONFIG.score,tpn=timePen(SC.crashTimePct);run.score-=SC.crash;run.elapsed+=tpn;run.ruleLoss+=3;addEvent(why+'（车祸，另扣 '+tpn+' 秒）',-SC.crash);crashStamina();run.crashed=true;AU.sfx('crash');
@@ -1401,6 +1405,7 @@ function drawBike(){const p=W.p;
 }
 let hudT=0;
 function hud(){if(!run)return;
+  {const db=$('#devBadge'),on=['god','coins','unlock'].filter(DEV);db.style.display=on.length?'block':'none';db.textContent='🛠 开发者'+(DEV('god')?' · 无敌':'')}
   {const bb=$('#boostBtn');bb.textContent=W.boostT>0?'⚡ '+W.boostT.toFixed(1):W.boostCd>0?'冷却 '+Math.ceil(W.boostCd):'⚡冲刺';bb.classList.toggle('cool',W.boostCd>0&&W.boostT<=0);bb.classList.toggle('hot',W.boostT>0)}
   if(run.order.free){$('#s-game').classList.toggle('moving',Math.abs(W.p.speed)>12&&!paused);const tE=$('#hTime');tE.textContent='🛵 '+fmtMs(run.elapsed*1000);tE.classList.remove('warn');$('#hScore').textContent='自由骑行';$('#hStam').textContent='⚡ 不消耗';$('#phase').innerHTML='<span>兜风中：没有任何规则，随便骑。点右上角齿轮可以结束。</span>';for(const k of['#tgtBtn','#act','#dirtTip','#offTip','#infoBtn'])$(k).style.display='none';$('#arrow').style.visibility='hidden';return}const o=run.order,left=run.limit-run.elapsed,tEl=$('#hTime');
   if(run.tutorial){tEl.textContent='⏱ 教程不限时';tEl.classList.remove('warn');$('#hScore').textContent='★ 练习';$('#hStam').textContent='⚡ 不消耗'}
@@ -1475,7 +1480,7 @@ function render(n){
       (()=>{const own=GITEMS.filter(x=>x.kind==='run'&&itemCount('all',x.id)>0&&!(x.id==='shield1'&&hasShield()));const st=(hasShield()?'🛡 护盾生效中　':'')+(buffLeft('solo')?'🚧 一人独行生效中':'');return(own.length||st)?'<div class="card"><h3>本局道具</h3>'+(st?'<div class="mut" style="margin-bottom:8px">'+st+'</div>':'')+own.map(x=>'<button class="chip'+(ARM[x.id]?' on':'')+'" data-arm="'+x.id+'">'+x.icon+' '+x.name+' ×'+itemCount('all',x.id)+(ARM[x.id]?' ✓':'')+'</button>').join('')+(own.length?'<div class="mut">点一下勾选，出发时用掉一张。</div>':'')+'</div>':''})()+
       '<button class="btn" id="bGo" '+(can?'':'disabled')+'>'+(can?(cost?'接单出发（-'+cost+' 体力）':'重玩出发（不耗体力）'):'体力不足 · '+fmtMs(nextRegenMs())+' 后恢复')+'</button>'}
   else if(n==='garage'){$('#garBal').textContent='💰 '+money(S.balance)+' '+CONFIG.coin;const mxs=Math.max(...VEHICLES.map(v=>v.max)),bar=(l,v,m)=>'<div class="row mut" style="margin-top:4px"><span style="width:56px">'+l+'</span><div class="bar" style="flex:1;margin:0"><i style="width:'+Math.round(v/m*100)+'%"></i></div></div>';
-    const motoOk=regionDone('xiangzhen')>=CONFIG.regions[0].need,pct=(v,m)=>Math.min(100,Math.round(v/m*100)),vc=v=>{const own=S.owned.includes(v.id),eq=S.equipped===v.id,lock=v.need&&!motoOk;
+    const motoOk=DEV('unlock')||regionDone('xiangzhen')>=CONFIG.regions[0].need,pct=(v,m)=>Math.min(100,Math.round(v/m*100)),vc=v=>{const own=S.owned.includes(v.id),eq=S.equipped===v.id,lock=v.need&&!motoOk;
       return'<div class="card"'+(lock?' style="opacity:.65"':'')+'><div class="row"><span style="width:16px;height:16px;border-radius:50%;background:'+v.color+';border:2px solid #1f2a44"></span><b>'+v.name+'</b>'+(eq?'<span class="tag ok">使用中</span>':own?'<span class="tag">已拥有</span>':'')+'<span class="sp"></span>'+
         (eq?'':own?'<button class="btn sm" data-equip="'+v.id+'">装备</button>':lock?'<span class="tag lock">未解锁</span>':'<button class="btn sm" data-buy="'+v.id+'" '+(S.balance>=v.price?'':'disabled')+'>'+v.price+' '+CONFIG.coin+' 购买</button>')+'</div><div class="mut" style="margin-top:4px">'+v.desc+(lock?' · '+v.price+' '+CONFIG.coin:'')+'</div>'+
         bar('最高速度',pct(v.max,mxs)*mxs/100,mxs)+bar('加速',pct(v.accel,150)*1.5,150)+bar('刹车',pct(v.brake,390)*3.9,390)+bar('操控',pct(v.handling,1.4)*0.014,1.4)+'</div>'};
@@ -1503,7 +1508,12 @@ function renderSettings(){const s=S.settings;
   $('#settingsBody').innerHTML='<div class="card"><div class="row"><b>🌙 深夜模式</b><span class="mut">整个界面换成深色</span><span class="sp"></span><button class="sw '+(s.dark?'on':'')+'" data-sw="dark"><i></i></button></div></div>'+'<div class="card"><div class="row"><b>背景音乐</b><span class="sp"></span><button class="sw '+(s.music?'on':'')+'" data-sw="music"><i></i></button></div><input type="range" min="0" max="100" value="'+Math.round(s.musicVol*100)+'" data-vol="musicVol"></div>'+
     '<div class="card"><div class="row"><b>音效</b><span class="sp"></span><button class="sw '+(s.sfx?'on':'')+'" data-sw="sfx"><i></i></button></div><input type="range" min="0" max="100" value="'+Math.round(s.sfxVol*100)+'" data-vol="sfxVol"></div>'+
     '<div class="card"><h3>操作方式</h3>'+ctlSeg()+'<div class="mut" style="line-height:1.7;margin-top:8px">'+ctlTip()+'<br><span class="tag todo">待开发</span> 虚拟方向盘</div></div>'+
-    '<div class="card"><h3>存档</h3><div class="mut">'+(storageOK?'自动保存到：'+cloudState:'当前环境无法写入本机存档，进度仅在本次打开期间有效')+'。离线期间的体力会按时间戳补算。</div><div style="height:10px"></div><button class="btn alt" id="bReset">清除存档，从头开始</button></div>'}
+    '<div class="card"><h3>存档</h3><div class="mut">'+(storageOK?'自动保存到：'+cloudState:'当前环境无法写入本机存档，进度仅在本次打开期间有效')+'。离线期间的体力会按时间戳补算。</div><div style="height:10px"></div><button class="btn alt" id="bReset">清除存档，从头开始</button></div>'+devHTML()}
+function devHTML(){if(!CONFIG.devTools)return'';const d=S.dev,row=(k,t,x)=>'<div class="row" style="margin-top:10px"><div style="flex:1"><b>'+t+'</b><div class="mut">'+x+'</div></div><button class="sw '+(d[k]?'on':'')+'" data-dev="'+k+'"><i></i></button></div>';
+  return'<div class="card" style="border:2px dashed #e5484d"><h3>🛠 开发者工具 <span class="tag" style="background:#e5484d;color:#fff">仅测试版</span></h3><div class="mut">正式版会移除。开着时成就、记录和团币照常计算。</div>'+
+    row('god','人物无敌','撞车撞人、闯红灯、摔倒、小猫小狗、水池、农田、离开马路、警察、规定路线全部不判定')+
+    row('coins','无限团币','团币固定为 999999，买什么都不会少')+
+    row('unlock','一键解锁全部关卡','所有地区、关卡和电动摩托直接可选；关掉后恢复原来的解锁进度')+'</div>'}
 let detailId='xz-01',detailDaily=null,cfCb=null;const foldOpen={daily:false,special:false};
 function applyHudMin(){$('#s-game').classList.toggle('minimin',!!S.settings.miniMin);$('#s-game').classList.toggle('infomin',!!S.settings.infoMin)}
 $('#mini').addEventListener('click',()=>{S.settings.miniMin=true;save();applyHudMin()});
@@ -1556,8 +1566,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(d.shopuse){const a=d.shopuse.split('|');useItem(a[0],a[1]);render('shop')}
   else if(d.arm){ARM[d.arm]=!ARM[d.arm];AU.sfx('click');render('detail')}
   else if(t.id==='bUseCard'){useItem(ORDERS[detailId].region,'staminaCard');render('detail')}
-  else if(d.buy){const v=VEHICLES.find(v=>v.id===d.buy);if(v&&!S.owned.includes(v.id)&&S.balance>=v.price&&(!v.need||regionDone(v.need)>=CONFIG.regions[0].need)){S.balance=Math.round((S.balance-v.price)*10)/10;S.owned.push(v.id);S.equipped=v.id;save();AU.sfx('pickup');toast('已购买并装备 '+v.name)}render('garage')}
+  else if(d.buy){const v=VEHICLES.find(v=>v.id===d.buy);if(v&&!S.owned.includes(v.id)&&S.balance>=v.price&&(!v.need||DEV('unlock')||regionDone(v.need)>=CONFIG.regions[0].need)){S.balance=Math.round((S.balance-v.price)*10)/10;S.owned.push(v.id);S.equipped=v.id;save();AU.sfx('pickup');toast('已购买并装备 '+v.name)}render('garage')}
   else if(d.equip){if(S.owned.includes(d.equip)){S.equipped=d.equip;save();AU.sfx('click')}render('garage')}
+  else if(d.dev&&CONFIG.devTools){const k=d.dev;S.dev[k]=!S.dev[k];if(k==='coins'&&!S.dev.coins)S.balance=Math.min(S.balance,999999);save();AU.sfx('click');renderSettings();toast((k==='god'?'人物无敌':k==='coins'?'无限团币':'一键解锁全部关卡')+(S.dev[k]?' 已开启':' 已关闭'))}
   else if(d.sw){S.settings[d.sw]=!S.settings[d.sw];save();AU.apply();applyTheme();renderSettings();AU.sfx('click')}
   else if(t.id==='themeBtn'){S.settings.dark=!S.settings.dark;save();applyTheme();AU.sfx('click')}
   else if(t.id==='bRules'){AU.sfx('click');show('train');trI=TRAIN.length-1;renderTrain()}
@@ -1608,7 +1619,7 @@ setInterval(()=>{if(cur==='home'||cur==='regions'||cur==='detail'){const ch=tick
 load();ensureDaily();applyTheme();tickStamina();buildGround();render('home');requestAnimationFrame(frame);
 const cloudP=initCloud();
 if(!S.tutorialDone)Promise.race([cloudP,new Promise(r=>setTimeout(r,2500))]).then(()=>{if(!S.tutorialDone&&cur==='home'&&!run){tutFrom='boot';startTutorial()}});
-window.__T={show,shopHTML,buffLeft,get ARM(){return ARM},boost,thiefAvail,get menuPause(){return menuPause},confirmBagsMulti,startFree,hazardAt,genDaily,ensureDaily,levelArt,regionArt,get M(){return M},MAPS,useMap,orderMap,get POI(){return POI},get LIGHTS(){return LIGHTS},startTutorial,rulesList,timePen,runCost,buyItem,useItem,itemCount,crash,profile,chooseBag,tileAt,POTHOLES,navDoor(poi){setTarget(poi,null)},targets,cycleTarget,setCur,get S(){return S},get run(){return run},get W(){return W},update,doAction,choosePickup,startOrder,touch,lightState,T,isRoad,buildField,pathFrom,tickStamina,staminaCap,nextRegenMs,CONFIG,ORDERS,setOffset(ms){timeOffset=ms},show,get paused(){return paused},set paused(v){paused=v}};
+window.__T={devHTML,show,shopHTML,buffLeft,get ARM(){return ARM},boost,thiefAvail,get menuPause(){return menuPause},confirmBagsMulti,startFree,hazardAt,genDaily,ensureDaily,levelArt,regionArt,get M(){return M},MAPS,useMap,orderMap,get POI(){return POI},get LIGHTS(){return LIGHTS},startTutorial,rulesList,timePen,runCost,buyItem,useItem,itemCount,crash,profile,chooseBag,tileAt,POTHOLES,navDoor(poi){setTarget(poi,null)},targets,cycleTarget,setCur,get S(){return S},get run(){return run},get W(){return W},update,doAction,choosePickup,startOrder,touch,lightState,T,isRoad,buildField,pathFrom,tickStamina,staminaCap,nextRegenMs,CONFIG,ORDERS,setOffset(ms){timeOffset=ms},show,get paused(){return paused},set paused(v){paused=v}};
 </script>
 <script>if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
